@@ -63,13 +63,20 @@ public class UserController {
       //todo add implementation
       System.out.println("UserController.createUser, password validation passed");
 
+
+
+
+      // Password mit BCrypt hashen (Salt wird automatisch generiert)
+      String hashedPassword = passwordService.hashPassword(registerUser.getPassword());
+      System.out.println("UserController.createUser: password hashed with BCrypt");
+
       //transform registerUser to user
       User user = new User(
             null,
             registerUser.getFirstName(),
             registerUser.getLastName(),
             registerUser.getEmail(),
-            passwordService.hashPassword(registerUser.getPassword())
+            hashedPassword  // Gehashtes Passwort statt Klartext
             );
 
       User savedUser = userService.createUser(user);
@@ -191,7 +198,7 @@ public class UserController {
 
 
 
-      // Passwort-Vergleich: loginUser.getPassword() vs user.getPassword()
+      // BCrypt Passwort-Vergleich: Klartext-Passwort mit gehashtem Passwort vergleichen
       if (!passwordService.doPasswordMatch(loginUser.getPassword(), user.getPassword())) {
          System.out.println("UserController.doLoginUser: invalid password");
          return ResponseEntity.badRequest().body(new LoginResponse("Invalid password", null));
@@ -200,8 +207,4 @@ public class UserController {
       System.out.println("UserController.doLoginUser: login successful");
       return ResponseEntity.ok(new LoginResponse("Login successful", user.getId()));
    }
-
-
-
-
 }
